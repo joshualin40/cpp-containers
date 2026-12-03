@@ -1,10 +1,10 @@
 # cpp-containers
 
-Re-implementations of C++ standard library containers, written from scratch. 
+Re-implementations of C++ standard library containers, written from scratch.
 
-List: 
-- implemented as a doubly-linked list with sentinel node 
+## Containers
 
-Vector: 
-- implemented with 3 pointers and stateless allocator 
+**List** - doubly-linked list with a sentinel node
+
+**Vector** - 3 pointers and a stateless allocator
 
