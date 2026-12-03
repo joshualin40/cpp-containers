@@ -983,3 +983,15 @@ TEST(list_test, test_validate) {
 }
 // list1: 1 2 10 20 30 40 50 3 4 5
 // list2:
+
+TEST(list_test, test) {
+    const int theAnswer = 42; 
+    auto x = theAnswer;  // 
+    // to deduce the type of x, replace auto with T and theAnswer with param
+    // template<typename T> 
+    // void func_for_x(T param); // passing in theAnswer -> func_for_x(theAnswer) -> pass by value means cv qualifiers dropped, thus x is int
+    auto y = &theAnswer; // pass by reference means ref is dropped, thus y is const int
+    // equivalent to 
+    // template<typename T> 
+    // void func_For_x(T& param)
+}

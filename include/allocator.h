@@ -1,3 +1,5 @@
+#pragma once 
+
 #include <cstddef>
 #include <exception> 
 #include <new> 
@@ -15,16 +17,13 @@ namespace ft {
             // allocate n objects 
             constexpr T* allocate(std::size_t n) {
                 size_t bytes = n * sizeof(T); 
-
-                // if (n > std::numeric_limits<size_t>::max() / sizeof(T)) 
-                //     throw std::length_error("Capacity overflow");
                 
                 T* res = static_cast<T*>(::operator new (bytes)); 
                 
                 return res; 
             }
             
-            // void operator delete(void* p, std::size_t n) noexcept deallocates n bytes of storage at pointer p.
+            // void operator delete(void* p, std::size_t n) noexcept deallocates n objects of storage at pointer p.
             // only frees member, does not destroy objects
             void deallocate(T* p, std::size_t n) {
                 size_t bytes = n * sizeof(T); 
@@ -37,6 +36,5 @@ namespace ft {
 
             // Destroy an object in allocated storage.
             void destroy(T* p) { p->~T(); }
-            
     }; 
 }
