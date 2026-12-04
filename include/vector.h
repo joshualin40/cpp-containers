@@ -132,10 +132,10 @@ namespace ft
             return const_iterator(m_first);
         }
         iterator end() {
-            return iterator(m_end); 
+            return iterator(m_last); 
         }
         const_iterator end() const {
-            return const_iterator(m_end); 
+            return const_iterator(m_last); 
         }
 
         // Lookup (not a std::vector member; behaves like std::find, returns end() if not found)
@@ -180,69 +180,106 @@ namespace ft
         }
 
         iterator insert(const_iterator pos, const T& value) {
-            if (size() == capacity())
-                capacity() == 0 ? reallocate(1) : reallocate(size() * 2); 
-            // first locate index
-            // then shift all elements after index to the right
-            size_type index = 0; 
-            for (int i = 0; i < size(); ++i) {
-                if (m_first + i == &(*pos)) {
-                    index = i;
-                    break;
+            T temp = value; 
+            size_type index = (pos - const_iterator(m_first)); 
+
+            if (size() == capacity()) {
+                (capacity() == 0) ? reallocate(1) : reallocate(capacity() * 2); 
+                
+                for (size_type i = size(); i > index; --i) {
+                    m_allocator.construct(m_first + i, std::move_if_noexcept(m_first[i - 1])); 
+                    m_allocator.destroy(m_first + i -1); 
                 }
+                m_allocator.construct(m_first + index, std::move_if_noexcept(temp)); 
+                m_last++; 
+                return iterator(m_first + index); 
             }
-            for (int i = size() - 1; i >= index; --i) {
-                m_allocator.construct((m_first + i + 1), std::move_if_noexcept(m_first[i])); 
-                m_allocator.destroy(m_first + i);
+            else {
+                for (size_type i = size(); i > index; --i) {
+                    m_allocator.construct(m_first + i, std::move_if_noexcept(m_first[i - 1])); 
+                    m_allocator.destroy(m_first + i -1); 
+                }
+                m_allocator.construct(m_first + index, std::move_if_noexcept(temp)); 
+                m_last++; 
+                return iterator(m_first + index); 
             }
-
-            m_allocator.construct(m_first + index, value); 
-
-            return iterator(m_first + index); 
         }
         iterator insert(const_iterator pos, T&& value) {
         {
-            if (size() == capacity())
-                size() == 0 ? reallocate(1) : reallocate(size() * 2); 
-            // first locate index
-            // then shift all elements after index to the right
-            size_type index = 0; 
-            for (int i = 0; i < size(); ++i) {
-                if (m_first + i == &(*pos)) {
-                    index = i;
-                    break;
-                }
-            }
-            for (int i = size() - 1; i >= index; --i) {
-                m_allocator.construct((m_first + i + 1), std::move_if_noexcept(m_first[i])); 
-                m_allocator.destroy(m_first + i);
-            }
+            T temp = value; 
+            size_type index = (pos - const_iterator(m_first)); 
 
-            m_allocator.construct(m_first + index, value); 
-
-            return const_iterator(m_first + index); 
+            if (size() == capacity()) 
+                (capacity() == 0) ? reallocate(1) : reallocate(capacity() * 2); 
+                
+            for (size_type i = size(); i > index; --i) {
+                m_allocator.construct(m_first + i, std::move_if_noexcept(m_first[i - 1])); 
+                m_allocator.destroy(m_first + i -1); 
+            }
+            m_allocator.construct(m_first + index, std::move_if_noexcept(temp)); 
+            m_last++; 
+            return iterator(m_first + index); 
         }
         }
-        iterator insert(const_iterator pos, size_type count, const T& value);
+        iterator insert(const_iterator pos, size_type count, const T& value) {
+            size_type index = (pos - const_iterator(m_first));
+            if (count == 0)
+                return iterator(m_first + index);
+
+            T temp = value;
+
+            if (size() + count > capacity()) {
+                size_type new_cap = (capacity() == 0) ? 1 : capacity() * 2;
+                if (new_cap < size() + count)
+                    new_cap = size() + count;
+                reallocate(new_cap);
+            }
+
+            for (size_type i = size(); i > index; --i) {
+                m_allocator.construct(m_first + i - 1 + count, std::move_if_noexcept(m_first[i - 1]));
+                m_allocator.destroy(m_first + i - 1);
+            }
+
+            for (size_type i = 0; i < count; ++i)
+                m_allocator.construct(m_first + index + i, temp);
+
+            m_last += count;
+            return iterator(m_first + index);
+        }
 
         iterator erase(const_iterator pos) {
-            size_type index = 0;
-            for (int i = 0; i < size(); ++i) {
-                if (m_first + i == &(*pos)) {
-                    index = i;
-                    break; 
-                }
-            }
+            size_type index = (pos - const_iterator(m_first)); 
 
             m_allocator.destroy(m_first + index);
 
-            for (int i = index; i < size(); ++i) {
+            for (int i = index; i < size() - 1; ++i) {
                 m_allocator.construct(m_first + i, std::move_if_noexcept(m_first[i + 1]));
+                m_allocator.destroy(m_first + i + 1); 
+            }
+            m_last--; 
+            return iterator(m_first + index); 
+        }
+ 
+        iterator erase(const_iterator first, const_iterator last) {
+            size_type first_index = (first - const_iterator(m_first));
+            size_type last_index = (last - const_iterator(m_first));
+            size_type difference = (last - first);
+
+            if (difference == 0)
+                return iterator(m_first + first_index);
+
+            for (size_type i = first_index; i < last_index; ++i)
+                m_allocator.destroy(m_first + i);
+
+            size_type new_size = size() - difference;
+            for (size_type i = first_index; i < new_size; ++i) {
+                m_allocator.construct(m_first + i, std::move_if_noexcept(m_first[i + difference]));
+                m_allocator.destroy(m_first + i + difference);
             }
 
-            return const_iterator(m_first + index); 
+            m_last -= difference;
+            return iterator(m_first + first_index);
         }
-        iterator erase(const_iterator first, const_iterator last);
 
         void push_back(const T& value)
         {

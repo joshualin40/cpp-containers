@@ -347,21 +347,21 @@ TEST(vector_test, clear) {
 TEST(vector_test, insert_single) {
     Vector<std::string> v;
     v.insert(v.begin(), std::string("b"));      // into empty
-    // ASSERT_EQ(v.size(), 1u);
+    ASSERT_EQ(v.size(), 1u);
 
-    // const std::string a = "a";
-    // auto it = v.insert(v.begin(), a);           // front, lvalue
-    // EXPECT_EQ(*it, "a");
-    // EXPECT_EQ(a, "a");                          // source untouched
+    const std::string a = "a";
+    auto it = v.insert(v.begin(), a);           // front, lvalue
+    EXPECT_EQ(*it, "a");
+    EXPECT_EQ(a, "a");                          // source untouched
 
-    // it = v.insert(v.begin() + 1, std::string("mid")); // middle, rvalue
-    // EXPECT_EQ(it, v.begin() + 1);
+    it = v.insert(v.begin() + 1, std::string("mid")); // middle, rvalue
+    EXPECT_EQ(it, v.begin() + 1);
 
-    // v.insert(v.begin() + v.size(), std::string("end")); // past last element
-    // ASSERT_EQ(v.size(), 4u);
-    // const char* expected[] = {"a", "mid", "b", "end"};
-    // for (std::size_t i = 0; i < v.size(); ++i)
-    //     EXPECT_EQ(v[i], expected[i]);
+    v.insert(v.begin() + v.size(), std::string("end")); // past last element
+    ASSERT_EQ(v.size(), 4u);
+    const char* expected[] = {"a", "mid", "b", "end"};
+    for (std::size_t i = 0; i < v.size(); ++i)
+        EXPECT_EQ(v[i], expected[i]);
 }
 
 TEST(vector_test, erase_single) {
@@ -385,59 +385,58 @@ TEST(vector_test, erase_single) {
     EXPECT_EQ(Counted::alive, 0);
 }
 
-// TODO: uncomment once insert(pos, count, value) and erase(first, last) are implemented
-// TEST(vector_test, insert) {
-//     Vector<std::string> v;
-//     v.push_back("a");
-//     v.push_back("c");
+TEST(vector_test, insert) {
+    Vector<std::string> v;
+    v.push_back("a");
+    v.push_back("c");
 
-//     auto it = v.insert(v.begin() + 1, std::string("b")); // middle, rvalue
-//     EXPECT_EQ(*it, "b");
-//     EXPECT_EQ(it, v.begin() + 1);
+    auto it = v.insert(v.begin() + 1, std::string("b")); // middle, rvalue
+    EXPECT_EQ(*it, "b");
+    EXPECT_EQ(it, v.begin() + 1);
 
-//     const std::string front = "start";
-//     v.insert(v.begin(), front);      // front, lvalue
-//     v.insert(v.end(), "end");        // back
-//     ASSERT_EQ(v.size(), 5u);
-//     const char* expected[] = {"start", "a", "b", "c", "end"};
-//     for (std::size_t i = 0; i < v.size(); ++i)
-//         EXPECT_EQ(v[i], expected[i]);
+    const std::string front = "start";
+    v.insert(v.begin(), front);      // front, lvalue
+    v.insert(v.end(), "end");        // back
+    ASSERT_EQ(v.size(), 5u);
+    const char* expected[] = {"start", "a", "b", "c", "end"};
+    for (std::size_t i = 0; i < v.size(); ++i)
+        EXPECT_EQ(v[i], expected[i]);
 
-//     it = v.insert(v.begin() + 2, 3, "x"); // count overload
-//     EXPECT_EQ(it, v.begin() + 2);
-//     EXPECT_EQ(v.size(), 8u);
-//     EXPECT_EQ(v[2], "x");
-//     EXPECT_EQ(v[4], "x");
-//     EXPECT_EQ(v[5], "b");
+    it = v.insert(v.begin() + 2, 3, "x"); // count overload
+    EXPECT_EQ(it, v.begin() + 2);
+    EXPECT_EQ(v.size(), 8u);
+    EXPECT_EQ(v[2], "x");
+    EXPECT_EQ(v[4], "x");
+    EXPECT_EQ(v[5], "b");
 
-//     v.insert(v.begin(), v[7]); // own element, may reallocate
-//     EXPECT_EQ(v[0], "end");
-// }
+    v.insert(v.begin(), v[7]); // own element, may reallocate
+    EXPECT_EQ(v[0], "end");
+}
 
-// TEST(vector_test, erase) {
-//     Counted::alive = 0;
-//     Vector<Counted> v;
-//     for (int i = 0; i < 6; ++i)
-//         v.push_back(Counted(i)); // 0 1 2 3 4 5
+TEST(vector_test, erase) {
+    Counted::alive = 0;
+    Vector<Counted> v;
+    for (int i = 0; i < 6; ++i)
+        v.push_back(Counted(i)); // 0 1 2 3 4 5
 
-//     auto it = v.erase(v.begin() + 1); // 0 2 3 4 5
-//     EXPECT_EQ(it->value, 2);          // points to the next element
-//     EXPECT_EQ(v.size(), 5u);
-//     EXPECT_EQ(Counted::alive, 5);
+    auto it = v.erase(v.begin() + 1); // 0 2 3 4 5
+    EXPECT_EQ(it->value, 2);          // points to the next element
+    EXPECT_EQ(v.size(), 5u);
+    EXPECT_EQ(Counted::alive, 5);
 
-//     it = v.erase(v.begin() + 1, v.begin() + 3); // 0 4 5
-//     EXPECT_EQ(it->value, 4);
-//     ASSERT_EQ(v.size(), 3u);
-//     EXPECT_EQ(v[0].value, 0);
-//     EXPECT_EQ(v[2].value, 5);
-//     EXPECT_EQ(Counted::alive, 3);
+    it = v.erase(v.begin() + 1, v.begin() + 3); // 0 4 5
+    EXPECT_EQ(it->value, 4);
+    ASSERT_EQ(v.size(), 3u);
+    EXPECT_EQ(v[0].value, 0);
+    EXPECT_EQ(v[2].value, 5);
+    EXPECT_EQ(Counted::alive, 3);
 
-//     it = v.erase(v.end() - 1); // erasing the last returns end()
-//     EXPECT_EQ(it, v.end());
+    it = v.erase(v.end() - 1); // erasing the last returns end()
+    EXPECT_EQ(it, v.end());
 
-//     it = v.erase(v.begin(), v.begin()); // empty range is a no-op
-//     EXPECT_EQ(v.size(), 2u);
-// }
+    it = v.erase(v.begin(), v.begin()); // empty range is a no-op
+    EXPECT_EQ(v.size(), 2u);
+}
 
 TEST(vector_test, find) {
     Vector<int> v;
